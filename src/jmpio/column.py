@@ -302,7 +302,7 @@ def read_column_data(file: BinaryIO, info: JMPInfo, column_idx: int) -> Any:
                         return pd.Series(strings)
 
                     # Non-pooled compressed variable-width strings
-                    data_payload_source.seek(9)
+                    data_payload_source.seek(8)
                     width_bytes_val = data_payload_source.read(1)[0]
                     lengths_offset_in_payload = 13
                     data_payload_source.seek(lengths_offset_in_payload)
@@ -317,7 +317,7 @@ def read_column_data(file: BinaryIO, info: JMPInfo, column_idx: int) -> Any:
                         raise ValueError(f"Unknown width_bytes_val {width_bytes_val} for compressed var char")
 
                     lengths_raw = data_payload_source.read(bytes_for_lengths)
-                    lengths = np.frombuffer(lengths_raw, dtype=len_dtype)
+                    lengths = np.frombuffer(lengths_raw, dtype=len_dtype).astype(np.int64)
                     string_data_block = data_payload_source.read()
                     current_offset_in_strings = 0
                     for length in lengths:
@@ -347,7 +347,7 @@ def read_column_data(file: BinaryIO, info: JMPInfo, column_idx: int) -> Any:
                         raise ValueError(f"Unknown width_bytes_val {width_bytes_val} for uncompressed var char")
 
                     lengths_raw = file.read(itemsize_for_len * info.nrows)
-                    lengths = np.frombuffer(lengths_raw, dtype=len_dtype)
+                    lengths = np.frombuffer(lengths_raw, dtype=len_dtype).astype(np.int64)
                     sum_lengths = int(np.sum(lengths))
                     if sum_lengths < 0:
                         sum_lengths = 0
